@@ -1,0 +1,222 @@
+-- ==========================================
+-- CONSULTA 1: INSERTAR PROPIETARIO
+-- ==========================================
+INSERT INTO tourism.owners
+(first_name,last_name,email,phone,country)
+VALUES
+('Kasandra','Membreno','kas@example.com','7777-8888','El Salvador');
+
+
+-- ==========================================
+-- CONSULTA 2: INSERTAR ALOJAMIENTO
+-- ==========================================
+INSERT INTO tourism.accommodations
+(owner_id,accommodation_type_id,location_id,name,max_guests,base_price_per_night)
+VALUES
+(1,1,1,'Casa Kas',4,50.00);
+
+
+-- ==========================================
+-- CONSULTA 3: INSERTAR HUESPED
+-- ==========================================
+INSERT INTO tourism.guests
+(first_name,last_name,email,nationality)
+VALUES
+('Juan','Perez','juan@email.com','El Salvador');
+
+
+-- ==========================================
+-- CONSULTA 4: INSERTAR RESERVA
+-- ==========================================
+INSERT INTO tourism.bookings
+(
+guest_id,
+accommodation_id,
+booking_status_id,
+check_in_date,
+check_out_date,
+subtotal_amount,
+total_amount,
+booking_reference
+)
+VALUES
+(
+1,
+1,
+1,
+'2026-08-01',
+'2026-08-05',
+200,
+200,
+'RES001'
+);
+
+
+-- ==========================================
+-- CONSULTA 5: INSERTAR PAGO
+-- ==========================================
+INSERT INTO tourism.payments
+(
+booking_id,
+amount,
+payment_method,
+payment_status
+)
+VALUES
+(
+1,
+200,
+'Tarjeta',
+'Pagado'
+);
+
+
+-- ==========================================
+-- CONSULTA 6: ALOJAMIENTOS ACTIVOS
+-- ==========================================
+SELECT *
+FROM tourism.accommodations
+WHERE is_active = TRUE;
+
+
+-- ==========================================
+-- CONSULTA 7: HUESPEDES POR PAIS
+-- ==========================================
+SELECT *
+FROM tourism.guests
+WHERE nationality = 'El Salvador';
+
+
+-- ==========================================
+-- CONSULTA 8: RESERVAS ENTRE FECHAS
+-- ==========================================
+SELECT *
+FROM tourism.bookings
+WHERE check_in_date
+BETWEEN '2026-01-01' AND '2026-12-31';
+
+
+-- ==========================================
+-- CONSULTA 9: ACTUALIZAR PRECIO
+-- ==========================================
+UPDATE tourism.accommodations
+SET base_price_per_night = 75.00
+WHERE accommodation_id = 1;
+
+
+-- ==========================================
+-- CONSULTA 10: ELIMINAR RESEÑA
+-- ==========================================
+DELETE FROM tourism.reviews
+WHERE review_id = 1;
+
+
+-- ==========================================
+-- CONSULTA 11: JOIN RESERVAS + HUESPED
+-- ==========================================
+SELECT
+b.booking_id,
+g.first_name,
+g.last_name
+FROM tourism.bookings b
+JOIN tourism.guests g
+ON b.guest_id = g.guest_id;
+
+
+-- ==========================================
+-- CONSULTA 12: JOIN ALOJAMIENTO COMPLETO
+-- ==========================================
+SELECT
+a.name AS alojamiento,
+o.first_name AS propietario_nombre,
+o.last_name AS propietario_apellido
+FROM tourism.accommodations a
+JOIN tourism.owners o
+ON a.owner_id = o.owner_id;
+
+
+-- ==========================================
+-- CONSULTA 13: JOIN PAGOS + RESERVAS
+-- ==========================================
+SELECT
+p.payment_id,
+p.amount,
+b.booking_reference
+FROM tourism.payments p
+JOIN tourism.bookings b
+ON p.booking_id = b.booking_id;
+
+
+-- ==========================================
+-- CONSULTA 14: LEFT JOIN SIN RESEÑAS
+-- ==========================================
+SELECT
+a.accommodation_id,
+a.name
+FROM tourism.accommodations a
+LEFT JOIN tourism.reviews r
+ON a.accommodation_id = r.accommodation_id
+WHERE r.review_id IS NULL;
+
+
+-- ==========================================
+-- CONSULTA 15: LEFT JOIN SIN RESERVAS
+-- ==========================================
+SELECT
+a.accommodation_id,
+a.name
+FROM tourism.accommodations a
+LEFT JOIN tourism.bookings b
+ON a.accommodation_id = b.accommodation_id
+WHERE b.booking_id IS NULL;
+
+
+-- ==========================================
+-- CONSULTA 16: AGG TOTAL INGRESOS
+-- ==========================================
+SELECT
+SUM(amount) AS total_ingresos
+FROM tourism.payments;
+
+
+-- ==========================================
+-- CONSULTA 17: AGG PROMEDIO RATING
+-- ==========================================
+SELECT
+AVG(rating) AS promedio_rating
+FROM tourism.reviews;
+
+
+-- ==========================================
+-- CONSULTA 18: AGG TOP ALOJAMIENTOS
+-- ==========================================
+SELECT
+accommodation_id,
+COUNT(*) AS total_reservas
+FROM tourism.bookings
+GROUP BY accommodation_id
+ORDER BY total_reservas DESC
+LIMIT 5;
+
+
+-- ==========================================
+-- CONSULTA 19: HAVING MAS DE 3 RESERVAS
+-- ==========================================
+SELECT
+accommodation_id,
+COUNT(*) AS total_reservas
+FROM tourism.bookings
+GROUP BY accommodation_id
+HAVING COUNT(*) > 3;
+
+
+-- ==========================================
+-- CONSULTA 20: SUBCONSULTA ALOJAMIENTO MAS CARO
+-- ==========================================
+SELECT *
+FROM tourism.accommodations
+WHERE base_price_per_night =
+(
+SELECT MAX(base_price_per_night)
+FROM tourism.accommodations
+);
